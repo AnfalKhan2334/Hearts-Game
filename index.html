@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Save the Hearts</title>
+    <link rel="shortcut icon" href="./img/icons8-heart-32.png" type="image/x-icon">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+            transition: background 1s ease;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 15px;
+            background: rgba(0,0,0,0.4);
+        }
+        h1 {
+            color: white;
+            margin: 0;
+        }
+        button {
+            padding: 6px 12px;
+            font-size: 14px;
+            background: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #gameCanvas {
+            display: block;
+            margin: auto;
+            background-color: rgba(255,255,255,0.2);
+            border-radius: 10px;
+        }
+        #message {
+            text-align: center;
+            color: white;
+            font-size: 1.2em;
+            margin-top: 5px;
+            height: 25px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>💖 Save the Hearts 💖</h1>
+        <button onclick="showDeveloper()">Developer</button>
+    </header>
+    <canvas id="gameCanvas" width="400" height="500"></canvas>
+    <div id="message"></div>
+
+    <script>
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+        const messageBox = document.getElementById("message");
+
+        let basket = { x: 180, y: 460, width: 60, height: 20 };
+        let hearts = [];
+        let score = 0;
+
+        const messages = [
+            "Kindness is free 💕",
+            "You make the world brighter 🌟",
+            "Love grows when you share it 🌸",
+            "Your heart is beautiful 💗",
+            "Keep spreading smiles 😊"
+        ];
+
+        // Developer name
+        function showDeveloper() {
+            alert("👨‍💻 Developed by M Anfal Khan");
+        }
+
+        document.addEventListener("mousemove", (e) => {
+            let rect = canvas.getBoundingClientRect();
+            basket.x = e.clientX - rect.left - basket.width / 2;
+        });
+
+        function createHeart() {
+            hearts.push({
+                x: Math.random() * (canvas.width - 20),
+                y: -20,
+                size: 20,
+                speed: 2 + Math.random() * 2
+            });
+        }
+
+        function drawBasket() {
+            ctx.fillStyle = "#fff";
+            ctx.fillRect(basket.x, basket.y, basket.width, basket.height);
+        }
+
+        function drawHeart(h) {
+            ctx.fillStyle = "red";
+            ctx.beginPath();
+            ctx.moveTo(h.x + h.size / 2, h.y + h.size / 4);
+            ctx.bezierCurveTo(h.x + h.size / 2, h.y, h.x, h.y, h.x, h.y + h.size / 4);
+            ctx.bezierCurveTo(h.x, h.y + h.size / 2, h.x + h.size / 2, h.y + (h.size * 3) / 4, h.x + h.size / 2, h.y + h.size);
+            ctx.bezierCurveTo(h.x + h.size / 2, h.y + (h.size * 3) / 4, h.x + h.size, h.y + h.size / 2, h.x + h.size, h.y + h.size / 4);
+            ctx.bezierCurveTo(h.x + h.size, h.y, h.x + h.size / 2, h.y, h.x + h.size / 2, h.y + h.size / 4);
+            ctx.fill();
+        }
+
+        function updateBackground() {
+            // Sad gray → colorful gradient based on score
+            if (score < 5) {
+                document.body.style.background = "linear-gradient(to top, #555, #888)";
+            } else if (score < 10) {
+                document.body.style.background = "linear-gradient(to top, #d3a4a4, #a2a2ff)";
+            } else {
+                document.body.style.background = "linear-gradient(to top, #ffdde1, #ee9ca7)";
+            }
+        }
+
+        function update() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Update background mood
+            updateBackground();
+
+            // Draw basket
+            drawBasket();
+
+            // Move and draw hearts
+            for (let i = hearts.length - 1; i >= 0; i--) {
+                hearts[i].y += hearts[i].speed;
+                drawHeart(hearts[i]);
+
+                // Catching hearts
+                if (
+                    hearts[i].y + hearts[i].size > basket.y &&
+                    hearts[i].x > basket.x &&
+                    hearts[i].x < basket.x + basket.width
+                ) {
+                    score++;
+                    messageBox.innerText = messages[Math.floor(Math.random() * messages.length)];
+                    hearts.splice(i, 1);
+                }
+                // Remove hearts that fall off screen
+                else if (hearts[i].y > canvas.height) {
+                    hearts.splice(i, 1);
+                }
+            }
+
+            ctx.fillStyle = "#fff";
+            ctx.font = "18px Arial";
+            ctx.fillText("Score: " + score, 10, 20);
+
+            requestAnimationFrame(update);
+        }
+
+        // Spawn hearts
+        setInterval(createHeart, 1000);
+
+        update();
+    </script>
+</body>
+</html>
